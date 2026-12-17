@@ -46,7 +46,8 @@ const getDatabasePath = () => {
 /**
  * Returns the file path to the Rscript executable.
  *
- * On Windows: %APPDATA%\Local\Programs\decision-support-ui\resources\app.asar.unpacked\resources\R\bin\Rscript.exe
+ * On Windows (packaged): %APPDATA%\Local\Programs\decision-support-ui\resources\app.asar.unpacked\resources\R\bin\Rscript.exe
+ * On Windows (development): <frontend package>\resources\R\bin\Rscript.exe
  * Otherwise: Rscript
  * @returns the filepath to the Rscript executable
  */
@@ -55,6 +56,10 @@ const getRscriptExecutablePath = () => {
     console.error(`app.getPath('assets') is ${app.getPath("assets")}`);
     console.error(`process.resourcesPath is ${process.resourcesPath}`);
     if (process.platform == "win32") {
+        if (!app.isPackaged) {
+            // in development, the app path is the frontend package directory
+            return path.join(app.getAppPath(), "resources/R/bin/Rscript.exe");
+        }
         app.getAppPath();
         return path.join(app.getPath("assets"), "resources/app.asar.unpacked/resources/R/bin/Rscript.exe");
     }
