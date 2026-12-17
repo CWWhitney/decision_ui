@@ -1,5 +1,6 @@
 import * as path from "path";
 import * as net from "net";
+import { pathToFileURL } from "url";
 
 import { app, shell, BrowserWindow, ipcMain } from "electron";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
@@ -44,7 +45,7 @@ const getDatabasePath = () => {
 
 /**
  * Returns the file path to the Rscript executable.
- * 
+ *
  * On Windows: %APPDATA%\Local\Programs\decision-support-ui\resources\app.asar.unpacked\resources\R\bin\Rscript.exe
  * Otherwise: Rscript
  * @returns the filepath to the Rscript executable
@@ -54,11 +55,52 @@ const getRscriptExecutablePath = () => {
     console.error(`app.getPath('assets') is ${app.getPath("assets")}`);
     console.error(`process.resourcesPath is ${process.resourcesPath}`);
     if (process.platform == "win32") {
-        app.getAppPath()
+        app.getAppPath();
         return path.join(app.getPath("assets"), "resources/app.asar.unpacked/resources/R/bin/Rscript.exe");
     }
     return "Rscript";
-}
+};
+
+/**
+ * Checks whether a URL may be handed to the operating system to be opened externally.
+ *
+ * Only http and https URLs are allowed, since `shell.openExternal` would otherwise also
+ * open other protocols (e.g. file:, smb: or custom app protocols), which can be abused
+ * to execute local programs.
+ *
+ * See: https://www.electronjs.org/docs/latest/tutorial/security#15-do-not-use-shellopenexternal-with-untrusted-content
+ *
+ * @param url the URL to check
+ * @returns true if the URL is safe to be opened externally
+ */
+const isSafeExternalUrl = (url: string): boolean => {
+    try {
+        const { protocol } = new URL(url);
+        return protocol === "http:" || protocol === "https:";
+    } catch {
+        return false;
+    }
+};
+
+/**
+ * Checks whether a URL points to the app itself, meaning the same page the window was loaded with
+ * (ignoring query and hash, since the app uses hash-based routing).
+ *
+ * @param url the URL to check
+ * @param rendererUrl the URL the window was loaded with
+ * @returns true if the URL belongs to the app
+ */
+const isAppUrl = (url: string, rendererUrl: URL): boolean => {
+    try {
+        const target = new URL(url);
+        if (rendererUrl.protocol === "file:") {
+            return target.protocol === "file:" && target.pathname === rendererUrl.pathname;
+        }
+        return target.origin === rendererUrl.origin;
+    } catch {
+        return false;
+    }
+};
 
 /**
  * Create the electron window.
@@ -87,17 +129,40 @@ const createWindow = async (backendPort: number) => {
     });
 
     mainWindow.webContents.setWindowOpenHandler(details => {
-        shell.openExternal(details.url);
+        if (isSafeExternalUrl(details.url)) {
+            shell.openExternal(details.url).catch(err => {
+                console.error(`failed to open external url ${details.url}`, err);
+            });
+        } else {
+            console.warn(`refused to open external url with unsupported protocol: ${details.url}`);
+        }
         return { action: "deny" };
     });
 
     // HMR for renderer base on electron-vite cli.
     // Load the remote URL for development or the local html file for production.
-    if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-        mainWindow.loadURL(process.env["ELECTRON_RENDERER_URL"]);
-    } else {
-        mainWindow.loadFile(path.join(__dirname, "../renderer/index.html"));
-    }
+    const rendererUrl =
+        is.dev && process.env["ELECTRON_RENDERER_URL"]
+            ? new URL(process.env["ELECTRON_RENDERER_URL"])
+            : pathToFileURL(path.join(__dirname, "../renderer/index.html"));
+
+    // Prevent the window from navigating away from the app
+    // See: https://www.electronjs.org/docs/latest/tutorial/security#13-disable-or-limit-navigation
+    mainWindow.webContents.on("will-navigate", event => {
+        if (isAppUrl(event.url, rendererUrl)) {
+            return;
+        }
+        event.preventDefault();
+        if (isSafeExternalUrl(event.url)) {
+            shell.openExternal(event.url).catch(err => {
+                console.error(`failed to open external url ${event.url}`, err);
+            });
+        } else {
+            console.warn(`refused navigation to url: ${event.url}`);
+        }
+    });
+
+    mainWindow.loadURL(rendererUrl.href);
 };
 
 /**
@@ -112,7 +177,7 @@ const run = async () => {
     const cleanupServer = await startServer({
         port: backendPort,
         databasePath: getDatabasePath(),
-        rScriptPath: getRscriptExecutablePath(),
+        rScriptPath: getRscriptExecutablePath()
     });
 
     app.whenReady().then(() => {
