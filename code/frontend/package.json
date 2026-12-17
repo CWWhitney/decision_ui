@@ -8,7 +8,7 @@
     "main": "./dist/electron/vite/main/index.js",
     "scripts": {
         "watch:webapp": "vite --host",
-        "watch:electron": "electron-vite dev",
+        "watch:electron": "install-electron && electron-vite dev",
         "start": "vite preview --host",
         "unit": "jest --config test/unit/jest.conf.js --coverage",
         "test": "npm run unit",
