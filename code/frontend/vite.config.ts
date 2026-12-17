@@ -36,7 +36,7 @@ export default defineConfig({
         viteStaticCopy({
             targets: [
                 {
-                    src: normalizePath(resolve(__dirname, "../../documentation")),
+                    src: normalizePath(resolve(import.meta.dirname, "../../documentation")),
                     dest: "static"
                 }
             ],

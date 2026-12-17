@@ -39,7 +39,7 @@ export default defineConfig({
             outDir: "./dist/electron/vite/renderer",
             emptyOutDir: true,
             rollupOptions: {
-                input: "./src/webapp/index.html"
+                input: resolve(import.meta.dirname, "src/webapp/index.html")
             }
         },
         resolve: {
@@ -54,7 +54,7 @@ export default defineConfig({
             viteStaticCopy({
                 targets: [
                     {
-                        src: normalizePath(resolve(__dirname, "../../documentation")),
+                        src: normalizePath(resolve(import.meta.dirname, "../../documentation")),
                         dest: "static"
                     }
                 ],
