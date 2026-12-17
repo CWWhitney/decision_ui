@@ -79,7 +79,7 @@ In all other scenarios, you may also install the decision support user interface
 main requirements:
 
 - [Node.js](https://nodejs.org/) (tested with v24.14.1)
-- [R](https://www.r-project.org/) (tested with v4.4.2)
+- [R](https://www.r-project.org/) (tested with v4.6.2)
 
 ### Install R and the `decisionSupport` package
 
