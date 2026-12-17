@@ -28,7 +28,7 @@ const asyncExecuteR = async (
                             reason: `timeout of ${timeout} seconds reached`,
                             stdout,
                             stderr,
-                            exitcode: error.code ?? null
+                            exitcode: typeof error.code === "number" ? error.code : null
                         }
                     });
                 }
@@ -38,7 +38,7 @@ const asyncExecuteR = async (
                         reason: `Rscript failed with non-zero exit code`,
                         stdout,
                         stderr,
-                        exitcode: error.code ?? null
+                        exitcode: typeof error.code === "number" ? error.code : null
                     }
                 });
             }
