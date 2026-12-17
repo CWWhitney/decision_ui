@@ -1,4 +1,4 @@
-FROM docker.io/library/fedora:43
+FROM docker.io/library/fedora:45
 
 # update system
 RUN dnf update -y && dnf clean all && rm -rf /var/cache/dnf
@@ -18,8 +18,8 @@ RUN dnf install -y R R-core && \
 # install compatible pre-compiled R dependencies
 RUN dnf install -y R-assertthat R-dplyr R-ggplot2 R-magrittr \
                    R-mvtnorm R-stringr R-tidyr R-tidyselect \
-                   R-knitr R-rmarkdown R-scales R-testthat \
-                   R-readr R-modelr R-microbenchmark R-sys R-zoo \
+                   R-knitr R-scales R-testthat \
+                   R-modelr R-microbenchmark R-sys R-zoo \
                    R-broom R-rstudioapi R-askpass R-filelock \
                    R-sodium R-backports R-DBI R-units R-rematch2 \
                    R-polynom R-getPass R-keyring R-maps R-mime \
@@ -35,6 +35,9 @@ RUN dnf install -y R-assertthat R-dplyr R-ggplot2 R-magrittr \
 # see https://copr.fedorainfracloud.org/coprs/iucar/cran/
 RUN dnf copr enable -y iucar/cran && \
     dnf install -y R-CoprManager && \
+    dnf install -y R-CRAN-rmarkdown R-CRAN-readr && \
+    dnf install -y R-CRAN-chillR R-CRAN-class R-CRAN-fANCOVA R-CRAN-msm \
+                   R-CRAN-nleqslv R-CRAN-patchwork R-CRAN-mc2d R-CRAN-eha && \
     dnf clean all && \
     rm -rf /var/cache/dnf
 
@@ -47,8 +50,9 @@ ENV _R_SHLIB_STRIP_=1
 
 # manually install decisionSupport package
 RUN MAKE="make -j8" R -e 'options(warn=2); \
+          CoprManager::disable(); \
           install.packages( \
-              c("decisionSupport"), \
+              c("rriskDistributions", "decisionSupport"), \
               INSTALL_opts=c("--no-docs", "--no-html", "--no-help"), \
               repos="https://cran.uni-muenster.de/" \
           );'
