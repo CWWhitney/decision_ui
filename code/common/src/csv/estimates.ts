@@ -112,13 +112,23 @@ export const updateNodeFromEstimateTableEdit = (
     }
 };
 
+/**
+ * Converts a single value to a CSV field (RFC 4180).
+ */
+const toCsvField = (value: unknown): string => {
+    if (value === null || value === undefined) {
+        return '""';
+    }
+    if (typeof value === "number") {
+        return JSON.stringify(value);
+    }
+    return `"${String(value).replaceAll('"', '""')}"`;
+};
+
 export const convertEstimatesToCSV = (rows: EstimatesTableData) => {
-    const replaceNull = (key: string, value: any) => (value === null ? "" : value);
     return [
         ESTIMATES_CSV_HEADER.join(","),
-        ...rows.map(row =>
-            ESTIMATES_CSV_HEADER.map(field => JSON.stringify((row as any)[field], replaceNull)).join(",")
-        )
+        ...rows.map(row => ESTIMATES_CSV_HEADER.map(field => toCsvField(row[field])).join(","))
     ].join("\r\n");
 };
 
