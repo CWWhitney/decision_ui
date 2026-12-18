@@ -19,6 +19,12 @@ files:
   - "!{tsconfig.json,tsconfig.node.json,tsconfig.app.json}"
   - "!vite.config.ts"
   - "!resources/download"
+  - "!dist/webapp/**"
+  - "!**/*.map"
+  - "!**/@tensorflow/tfjs/dist/miniprogram/**"
+electronLanguages:
+  - en-US
+  - de
 asarUnpack:
   - resources/**
 win:
