@@ -1,4 +1,4 @@
-import { Schema } from "ajv";
+import { type Schema } from "../../util/validate";
 import {
     AVAILABLE_EDGE_STYLE_TYPES,
     AVAILABLE_EDITOR_BACKGROUNDS,

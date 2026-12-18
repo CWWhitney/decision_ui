@@ -1,6 +1,5 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
-import type { Schema } from "ajv";
 
 import * as common from "@decision-support-ui/common";
 
@@ -27,7 +26,7 @@ interface PersistedAccountState {
     refreshToken: string | null;
 }
 
-const PersistedAccountSchema: Schema = {
+const PersistedAccountSchema: common.Schema = {
     title: "PersistedAccountSchema",
     type: "object",
     properties: {

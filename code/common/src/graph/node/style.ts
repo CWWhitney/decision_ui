@@ -1,4 +1,4 @@
-import { Schema } from "ajv";
+import { type Schema } from "../../util/validate";
 
 export const COST_STYLE_TYPE = "cost";
 export const BENEFIT_STYLE_TYPE = "benefit";
@@ -141,13 +141,15 @@ export const NodeStyleSchema: Schema = {
     allOf: [
         {
             if: {
-                properties: { type: { enum: PRESET_STYLE_TYPES } }
+                properties: { type: { enum: PRESET_STYLE_TYPES } },
+                required: ["type"]
             },
             then: {}
         },
         {
             if: {
-                properties: { type: { const: CUSTOM_STYLE_TYPE } }
+                properties: { type: { const: CUSTOM_STYLE_TYPE } },
+                required: ["type"]
             },
             then: {
                 properties: {

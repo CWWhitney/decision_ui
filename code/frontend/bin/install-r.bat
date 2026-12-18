@@ -4,11 +4,11 @@ setlocal
 REM change to common directory
 CD /D "%~dp0/../"
 
-SET R_VERSION=4.4.3
+SET R_VERSION=4.6.2
 SET ROOT_PATH=%cd%
 SET RESOURCES_DIR=%root_path%\resources
 SET DOWNLOAD_DIR=%resources_dir%\download
-SET R_DOWNLOAD_URL=https://cran.r-project.org/bin/windows/base/R-%r_version%-win.exe
+SET R_DOWNLOAD_URL=https://cran.r-project.org/bin/windows/base/old/%r_version%/R-%r_version%-win.exe
 SET R_DOWNLOAD_PATH=%download_dir%\R-%r_version%-win.exe
 SET R_INSTALL_DIR=%resources_dir%\R
 SET R_BINARY_PATH=%r_install_dir%\bin\R.exe

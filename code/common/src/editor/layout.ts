@@ -1,4 +1,4 @@
-import { Schema } from "ajv";
+import { type Schema } from "../util/validate";
 
 export interface Position {
     x: number;

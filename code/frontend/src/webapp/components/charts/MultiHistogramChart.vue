@@ -71,7 +71,8 @@
     <div class="container">
         <ChartDownloadButtons :download="download" />
         <div class="canvasContainer">
-            <canvas ref="canvas" class="canvas" />
+            <!-- histogram data as attribute, such that end-to-end tests can compare results -->
+            <canvas ref="canvas" class="canvas" :data-histogram="JSON.stringify({ bins, counts, labels })" />
         </div>
     </div>
 </template>

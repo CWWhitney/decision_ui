@@ -2,6 +2,8 @@
   "extends": "@tsconfig/node24/tsconfig.json",
   "include": [
     "vite.config.*",
+    "electron.vite.config.*",
+    "src/vite/**/*",
     "vitest.config.*",
     "cypress.config.*",
     "nightwatch.conf.*",
@@ -10,6 +12,7 @@
   "compilerOptions": {
     "composite": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "module": "ESNext",
     "moduleResolution": "Bundler",

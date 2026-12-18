@@ -1,4 +1,4 @@
-import { Schema } from "ajv";
+import { type Schema } from "../util/validate";
 import { Node, NodeId } from "./node";
 import { projectNodeToSubgraph } from "./subgraph";
 

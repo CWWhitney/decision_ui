@@ -11,6 +11,10 @@ import { defineConfig } from "electron-vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 
+import { stripInlineEventHandlers } from "./src/vite/strip-inline-event-handlers.ts";
+import { assetsInlineLimit, svgoConfig } from "./src/vite/csp.ts";
+import { dedupe } from "./src/vite/dedupe.ts";
+
 const commitHash = childProcess.execSync("git rev-parse --short HEAD").toString().trim();
 
 export default defineConfig({
@@ -38,14 +42,16 @@ export default defineConfig({
         build: {
             outDir: "./dist/electron/vite/renderer",
             emptyOutDir: true,
+            assetsInlineLimit,
             rollupOptions: {
-                input: "./src/webapp/index.html"
+                input: resolve(import.meta.dirname, "src/webapp/index.html")
             }
         },
         resolve: {
             alias: {
                 "@renderer": resolve("src/")
-            }
+            },
+            dedupe
         },
         define: {
             "import.meta.env.VITE_APP_VERSION": JSON.stringify(commitHash)
@@ -54,7 +60,7 @@ export default defineConfig({
             viteStaticCopy({
                 targets: [
                     {
-                        src: normalizePath(resolve(__dirname, "../../documentation")),
+                        src: normalizePath(resolve(import.meta.dirname, "../../documentation")),
                         dest: "static"
                     }
                 ],
@@ -62,8 +68,11 @@ export default defineConfig({
                     reloadPageOnChange: true
                 }
             }),
-            vue(),
-            svgLoader(),
+            vue({
+                // vue3-excel-editor uses inline event handlers, which are blocked by the Content Security Policy
+                template: { compilerOptions: { nodeTransforms: [stripInlineEventHandlers("vue3-excel-editor")] } }
+            }),
+            svgLoader({ svgoConfig }),
             vueJsx(),
             nodePolyfills(),
             vuetify()

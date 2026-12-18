@@ -1125,7 +1125,7 @@ export const getWildfireExampleModelFile = (): ModelFileState => {
                 resultHistogram: {
                     mcRuns: 10000,
                     histogramBins: 40,
-                    maxRuntime: 10
+                    maxRuntime: 20
                 },
                 evpi: {
                     mcRuns: 2000,

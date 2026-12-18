@@ -1,6 +1,5 @@
 import { computed, ref, watch } from "vue";
 import { defineStore } from "pinia";
-import { type Schema } from "ajv";
 
 import * as common from "@decision-support-ui/common";
 
@@ -30,13 +29,15 @@ interface SaveModelDialogTransientState {
     isOpen: boolean;
     tab: AvailableSaveModelTabs;
     autosaveInterval: NodeJS.Timeout | null;
+    afterSaveCallback: (() => void) | null;
 }
 
 const getDefaultSaveModelDialogTransientState = (): SaveModelDialogTransientState => {
     return {
         isOpen: false,
         tab: SAVE_MODEL_TO_FILE_TAB,
-        autosaveInterval: null
+        autosaveInterval: null,
+        afterSaveCallback: null
     };
 };
 
@@ -44,10 +45,10 @@ interface SaveModelDialogPersistedState {
     modelId: number | null;
 }
 
-const SaveModelDialogPersistedSchema: Schema = {
+const SaveModelDialogPersistedSchema: common.Schema = {
     type: "object",
     properties: {
-        modlId: { type: ["number", "null"] }
+        modelId: { type: ["number", "null"] }
     },
     required: ["modelId"]
 };
@@ -83,18 +84,26 @@ export const useSaveModelDialogStore = defineStore(SAVE_MODEL_DIALOG_STORE_ID, (
 
     const openDialog = (currentTab?: AvailableSaveModelTabs) => {
         transient.value.isOpen = true;
+        transient.value.afterSaveCallback = null;
         transient.value.tab = currentTab ?? (account.isLoggedIn ? SAVE_MODEL_TO_ACCOUNT_TAB : SAVE_MODEL_TO_FILE_TAB);
     };
 
     const closeDialog = () => {
         transient.value.isOpen = false;
+        transient.value.afterSaveCallback = null;
+    };
+
+    const closeDialogAfterSave = () => {
+        const afterSaveCallback = transient.value.afterSaveCallback;
+        closeDialog();
+        afterSaveCallback?.();
     };
 
     const setModelId = (newModelId: number | null) => {
         persisted.value.modelId = newModelId;
     };
 
-    const saveCurrent = (fallbackToDialog = true) => {
+    const saveCurrent = (fallbackToDialog = true, afterSaveCallback?: () => void) => {
         const accessToken = account.transient.accessToken;
         const modelId = persisted.value.modelId;
         if (modelId != null && accessToken) {
@@ -105,6 +114,7 @@ export const useSaveModelDialogStore = defineStore(SAVE_MODEL_DIALOG_STORE_ID, (
                 onSuccess: () => {
                     snackbar.addSuccessMessage("Model saved successfully!");
                     unsavedModelDialog.markModelAsSaved();
+                    afterSaveCallback?.();
                 },
                 onError: (message: string) => {
                     errorDialog.openDialog(
@@ -116,6 +126,7 @@ export const useSaveModelDialogStore = defineStore(SAVE_MODEL_DIALOG_STORE_ID, (
             });
         } else if (fallbackToDialog) {
             openDialog();
+            transient.value.afterSaveCallback = afterSaveCallback ?? null;
         }
     };
 
@@ -129,7 +140,7 @@ export const useSaveModelDialogStore = defineStore(SAVE_MODEL_DIALOG_STORE_ID, (
                     snackbar.addSuccessMessage("Model saved successfully!");
                     unsavedModelDialog.markModelAsSaved();
                     setModelId(newModelId);
-                    closeDialog();
+                    closeDialogAfterSave();
                 },
                 onMaxModelsReached: () => {
                     errorDialog.openDialog(
@@ -151,6 +162,9 @@ export const useSaveModelDialogStore = defineStore(SAVE_MODEL_DIALOG_STORE_ID, (
 
     const downloadModel = () => {
         downloadModelFile(getModelFileFromState());
+        if (transient.value.afterSaveCallback) {
+            closeDialogAfterSave();
+        }
     };
 
     const canSaveCurrent = computed(() => persisted.value.modelId !== null);

@@ -1,7 +1,6 @@
 import express from "express";
 
-import { makeErrorResponseBody, validateSchema } from "@decision-support-ui/common";
-import { Schema } from "ajv";
+import { makeErrorResponseBody, type Schema, validateSchema } from "@decision-support-ui/common";
 
 export const validateJsonBody = (schema: Schema) => {
     const validate = validateSchema(schema);

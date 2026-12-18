@@ -1,4 +1,4 @@
-import { Schema } from "ajv";
+import { type Schema } from "../util/validate";
 import { Edge, EdgeSchema } from "./edge";
 import { Node, NodeSchema } from "./node";
 

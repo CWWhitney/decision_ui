@@ -82,9 +82,9 @@ export const getExpressionMatchesForOperationFunction = (
         };
     } catch (e) {
         if (e instanceof Error) {
-            throw new Error(`${e.message} for node '${node.visualization.title}'`);
+            throw new Error(`${e.message} for node '${node.visualization.title}'`, { cause: e });
         } else {
-            throw new Error(`${e} for node '${node.visualization.title}'`);
+            throw new Error(`${e} for node '${node.visualization.title}'`, { cause: e });
         }
     }
 };
@@ -108,9 +108,9 @@ export const getExpressionMatchesForLoopFunction = (
         };
     } catch (e) {
         if (e instanceof Error) {
-            throw new Error(`${e.message} for node '${node.visualization.title}'`);
+            throw new Error(`${e.message} for node '${node.visualization.title}'`, { cause: e });
         } else {
-            throw new Error(`${e} for node '${node.visualization.title}'`);
+            throw new Error(`${e} for node '${node.visualization.title}'`, { cause: e });
         }
     }
 };
@@ -129,9 +129,9 @@ export const getExpressionMatchesForResultFunction = (
         };
     } catch (e) {
         if (e instanceof Error) {
-            throw new Error(`${e.message} for node '${node.visualization.title}'`);
+            throw new Error(`${e.message} for node '${node.visualization.title}'`, { cause: e });
         } else {
-            throw new Error(`${e} for node '${node.visualization.title}'`);
+            throw new Error(`${e} for node '${node.visualization.title}'`, { cause: e });
         }
     }
 };

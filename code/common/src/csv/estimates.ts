@@ -112,13 +112,23 @@ export const updateNodeFromEstimateTableEdit = (
     }
 };
 
+/**
+ * Converts a single value to a CSV field (RFC 4180).
+ */
+const toCsvField = (value: unknown): string => {
+    if (value === null || value === undefined) {
+        return '""';
+    }
+    if (typeof value === "number") {
+        return JSON.stringify(value);
+    }
+    return `"${String(value).replaceAll('"', '""')}"`;
+};
+
 export const convertEstimatesToCSV = (rows: EstimatesTableData) => {
-    const replaceNull = (key: string, value: any) => (value === null ? "" : value);
     return [
         ESTIMATES_CSV_HEADER.join(","),
-        ...rows.map(row =>
-            ESTIMATES_CSV_HEADER.map(field => JSON.stringify((row as any)[field], replaceNull)).join(",")
-        )
+        ...rows.map(row => ESTIMATES_CSV_HEADER.map(field => toCsvField(row[field])).join(","))
     ].join("\r\n");
 };
 
@@ -128,7 +138,15 @@ export const parseEstimatesFromCSV = async (csv: string) => {
             csv,
             {
                 skip_empty_lines: true,
-                columns: ESTIMATES_CSV_HEADER,
+                bom: true,
+                // the first line is the header, which is not returned as a record
+                columns: (header: string[]) => {
+                    const missing = ESTIMATES_CSV_HEADER.filter(column => !header.includes(column));
+                    if (missing.length > 0) {
+                        throw Error(`CSV file is missing the column(s): ${missing.join(", ")}`);
+                    }
+                    return header;
+                },
                 delimiter: ",",
                 quote: '"',
                 encoding: "utf8"
@@ -139,8 +157,13 @@ export const parseEstimatesFromCSV = async (csv: string) => {
                 }
 
                 const table: EstimatesTableData = [];
-                for (const row of records) {
-                    table.push(row as EstimatesTableRow);
+                for (const row of records as Record<string, string>[]) {
+                    // csv fields are strings, lower and upper are parsed like in the estimates table
+                    table.push({
+                        ...row,
+                        lower: parseFloat(row[ESTIMATES_CSV_LOWER_HEADER]!),
+                        upper: parseFloat(row[ESTIMATES_CSV_UPPER_HEADER]!)
+                    } as EstimatesTableRow);
                 }
 
                 return resolve(table);

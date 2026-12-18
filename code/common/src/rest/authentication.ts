@@ -1,5 +1,5 @@
 import { EmptyResponseBody, EmptyResponseSchema, ErrorResponseBody, ErrorResponseSchema } from "./base";
-import { Schema } from "ajv";
+import { type Schema } from "../util/validate";
 
 export const USERNAME_REGEX_PATTERN = "^[a-zA-Z0-9_]+$";
 

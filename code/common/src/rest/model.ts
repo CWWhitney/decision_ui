@@ -1,4 +1,4 @@
-import { Schema } from "ajv";
+import { type Schema } from "../util/validate";
 import { ModelFileSchema, ModelFileState } from "../io";
 import { EmptyOrErrorResponseBody, EmptyOrErrorResponseSchema, ErrorResponseBody, ErrorResponseSchema } from "./base";
 

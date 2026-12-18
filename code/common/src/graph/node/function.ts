@@ -1,4 +1,4 @@
-import { Schema } from "ajv";
+import { type Schema } from "../../util/validate";
 import { DISTRIBUTION_TYPES, DistributionType } from "../../compute";
 
 export const ESTIMATE_FUNCTION_TYPE = "estimate";
@@ -137,25 +137,29 @@ export const NodeVariableFunctionSchema: Schema = {
     allOf: [
         {
             if: {
-                properties: { type: { const: ESTIMATE_FUNCTION_TYPE } }
+                properties: { type: { const: ESTIMATE_FUNCTION_TYPE } },
+                required: ["type"]
             },
             then: EstimateNodeFunctionSchema
         },
         {
             if: {
-                properties: { type: { const: OPERATION_FUNCTION_TYPE } }
+                properties: { type: { const: OPERATION_FUNCTION_TYPE } },
+                required: ["type"]
             },
             then: OperationNodeFunctionSchema
         },
         {
             if: {
-                properties: { type: { const: LOOP_FUNCTION_TYPE } }
+                properties: { type: { const: LOOP_FUNCTION_TYPE } },
+                required: ["type"]
             },
             then: LoopNodeFunctionSchema
         },
         {
             if: {
-                properties: { type: { const: RESULT_FUNCTION_TYPE } }
+                properties: { type: { const: RESULT_FUNCTION_TYPE } },
+                required: ["type"]
             },
             then: ResultNodeFunctionSchema
         }

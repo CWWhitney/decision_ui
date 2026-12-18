@@ -13,7 +13,7 @@
         "resolveJsonModule": true,
         "allowSyntheticDefaultImports": true,
         "esModuleInterop": true,
-        "lib": ["ES2021", "DOM"]
+        "lib": ["ES2022", "DOM"]
     },
     "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.ohm-bundle.js", "unknown.d.ts"]
 }
