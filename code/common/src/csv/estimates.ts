@@ -138,7 +138,15 @@ export const parseEstimatesFromCSV = async (csv: string) => {
             csv,
             {
                 skip_empty_lines: true,
-                columns: ESTIMATES_CSV_HEADER,
+                bom: true,
+                // the first line is the header, which is not returned as a record
+                columns: (header: string[]) => {
+                    const missing = ESTIMATES_CSV_HEADER.filter(column => !header.includes(column));
+                    if (missing.length > 0) {
+                        throw Error(`CSV file is missing the column(s): ${missing.join(", ")}`);
+                    }
+                    return header;
+                },
                 delimiter: ",",
                 quote: '"',
                 encoding: "utf8"
