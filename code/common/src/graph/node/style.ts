@@ -141,13 +141,15 @@ export const NodeStyleSchema: Schema = {
     allOf: [
         {
             if: {
-                properties: { type: { enum: PRESET_STYLE_TYPES } }
+                properties: { type: { enum: PRESET_STYLE_TYPES } },
+                required: ["type"]
             },
             then: {}
         },
         {
             if: {
-                properties: { type: { const: CUSTOM_STYLE_TYPE } }
+                properties: { type: { const: CUSTOM_STYLE_TYPE } },
+                required: ["type"]
             },
             then: {
                 properties: {

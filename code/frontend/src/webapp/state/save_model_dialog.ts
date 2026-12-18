@@ -46,7 +46,7 @@ interface SaveModelDialogPersistedState {
 const SaveModelDialogPersistedSchema: common.Schema = {
     type: "object",
     properties: {
-        modlId: { type: ["number", "null"] }
+        modelId: { type: ["number", "null"] }
     },
     required: ["modelId"]
 };

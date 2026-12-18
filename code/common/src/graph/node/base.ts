@@ -78,7 +78,8 @@ export const NodeSchema: Schema = {
     allOf: [
         {
             if: {
-                properties: { type: { const: VARIABLE_NODE_TYPE } }
+                properties: { type: { const: VARIABLE_NODE_TYPE } },
+                required: ["type"]
             },
             then: {
                 properties: {
@@ -89,7 +90,8 @@ export const NodeSchema: Schema = {
         },
         {
             if: {
-                properties: { type: { enum: [COLLECTION_NODE_TYPE, SUBGRAPH_NODE_TYPE] } }
+                properties: { type: { enum: [COLLECTION_NODE_TYPE, SUBGRAPH_NODE_TYPE] } },
+                required: ["type"]
             },
             then: {
                 properties: {

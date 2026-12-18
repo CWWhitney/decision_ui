@@ -5,7 +5,7 @@ export interface ErrorResponseBody {
 }
 
 export const ErrorResponseSchema: Schema = {
-    title: "rrorResponseSchema",
+    title: "ErrorResponseSchema",
     type: "object",
     properties: {
         error: { type: "string" }
