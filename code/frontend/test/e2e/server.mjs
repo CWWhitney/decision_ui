@@ -7,7 +7,7 @@
 import { existsSync, mkdtempSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { dirname, join, resolve } from "path";
-import { fileURLToPath } from "url";
+import { fileURLToPath, pathToFileURL } from "url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const serverModule = join(root, "server/build/src/server.js");
@@ -21,7 +21,7 @@ for (const file of [serverModule, webapp]) {
 }
 
 const directory = mkdtempSync(join(tmpdir(), "dsui-e2e-"));
-const { startServer } = await import(serverModule);
+const { startServer } = await import(pathToFileURL(serverModule).href);
 const stopServer = await startServer({
     port: parseInt(process.env.E2E_PORT ?? "8099"),
     host: "127.0.0.1",
