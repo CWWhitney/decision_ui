@@ -10,9 +10,7 @@ const downloadEstimates = async (page: Page, filepath: string) => {
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "download" }).click();
     await (await downloadPromise).saveAs(filepath);
-    const rows = await common.parseEstimatesFromCSV(readFileSync(filepath, "utf-8"));
-    // the csv parser returns all values as strings
-    return rows.map(row => ({ ...row, lower: Number(row.lower), upper: Number(row.upper) }));
+    return common.parseEstimatesFromCSV(readFileSync(filepath, "utf-8"));
 };
 
 test.describe("Estimates", () => {

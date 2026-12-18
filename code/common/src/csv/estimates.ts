@@ -157,8 +157,13 @@ export const parseEstimatesFromCSV = async (csv: string) => {
                 }
 
                 const table: EstimatesTableData = [];
-                for (const row of records) {
-                    table.push(row as EstimatesTableRow);
+                for (const row of records as Record<string, string>[]) {
+                    // csv fields are strings, lower and upper are parsed like in the estimates table
+                    table.push({
+                        ...row,
+                        lower: parseFloat(row[ESTIMATES_CSV_LOWER_HEADER]!),
+                        upper: parseFloat(row[ESTIMATES_CSV_UPPER_HEADER]!)
+                    } as EstimatesTableRow);
                 }
 
                 return resolve(table);
