@@ -18,11 +18,11 @@ import {
     DSUI_REFRESH_TOKEN_SECRET
 } from "../constants.js";
 
-if (DSUI_ACCESS_TOKEN_SECRET == "default") {
-    logger.warn("Please specify a unique access token secret using the env variable DSUI_ACCESS_TOKEN_SECRET!");
+if (!process.env.DSUI_ACCESS_TOKEN_SECRET) {
+    logger.info("no DSUI_ACCESS_TOKEN_SECRET specified, using a random secret that changes with every start");
 }
-if (DSUI_REFRESH_TOKEN_SECRET == "default") {
-    logger.warn("Please specify a unique refresh token secret using the env variable DSUI_REFRESH_TOKEN_SECRET!");
+if (!process.env.DSUI_REFRESH_TOKEN_SECRET) {
+    logger.info("no DSUI_REFRESH_TOKEN_SECRET specified, using a random secret that changes with every start");
 }
 
 interface AccessToken {

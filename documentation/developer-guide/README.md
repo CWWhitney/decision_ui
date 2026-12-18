@@ -73,11 +73,11 @@ The following environment variables will be considered when running the server:
 - `DSUI_R_SCRIPT_PATH` \
   path to the `Rscript` command or `Rscript.exe` binary (default `Rscript`)
 - `DSUI_ACCESS_TOKEN_SECRET` \
-  a unique secret to encrypt login information (insecure default value is `default`)
+  a unique secret to encrypt login information (default: a random secret generated at every start)
 - `DSUI_ACCESS_TOKEN_EXPIRY` \
   the maximum lifetime of the access token (default `5m`)
 - `DSUI_REFRESH_TOKEN_SECRET` \
-  a unique secret to encrypt login information (insecure default value is `default`)
+  a unique secret to encrypt login information (default: a random secret generated at every start)
 - `DSUI_REFRESH_TOKEN_EXPIRY` \
   the maximum lifetime of the refresh token (default `24h`)
 - `DSUI_R_MAX_RUNTIME` \
