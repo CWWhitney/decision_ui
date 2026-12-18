@@ -16,11 +16,14 @@ import { DSUI_CONTENT_SECURITY_POLICY, DSUI_DATABASE_PATH, DSUI_R_SCRIPT_PATH } 
 
 export const startServer = async ({
     port = 8080,
+    host,
     databasePath = DSUI_DATABASE_PATH,
     rScriptPath = DSUI_R_SCRIPT_PATH,
     csp = DSUI_CONTENT_SECURITY_POLICY
 }: {
     port?: number;
+    // network interface to listen on, all interfaces if undefined
+    host?: string;
     databasePath?: string;
     rScriptPath?: string;
     csp?: string;
@@ -74,8 +77,8 @@ export const startServer = async ({
     logger.info(`serving from ${pathToStatic}`);
     app.use(express.static(pathToStatic, { etag: false }));
 
-    const serverHandle = httpServer.listen(port, () => {
-        logger.info(`listening on http://localhost:${port}/`);
+    const serverHandle = httpServer.listen(port, host, () => {
+        logger.info(`listening on http://${host ?? "localhost"}:${port}/${host ? "" : " (all network interfaces)"}`);
     });
 
     const cleanup = async () => {

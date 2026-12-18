@@ -16,10 +16,13 @@ import { startServer } from "@decision-support-ui/server";
  *
  * @returns port number
  */
+// the backend is only reachable from this computer, not from the network
+const BACKEND_HOST = "127.0.0.1";
+
 const findPort = async (): Promise<number> => {
     return new Promise<number>(resolve => {
         const srv = net.createServer();
-        srv.listen(0, () => {
+        srv.listen(0, BACKEND_HOST, () => {
             const port = (srv.address() as net.AddressInfo).port;
             srv.close(() => {
                 resolve(port);
@@ -126,7 +129,7 @@ const createWindow = async (backendPort: number) => {
     });
 
     ipcMain.handle("getBackendBaseURL", () => {
-        return `http://127.0.0.1:${backendPort}`;
+        return `http://${BACKEND_HOST}:${backendPort}`;
     });
 
     mainWindow.on("ready-to-show", () => {
@@ -181,6 +184,7 @@ const run = async () => {
     const backendPort = await findPort();
     const cleanupServer = await startServer({
         port: backendPort,
+        host: BACKEND_HOST,
         databasePath: getDatabasePath(),
         rScriptPath: getRscriptExecutablePath()
     });
