@@ -35,7 +35,8 @@ import router from "./router";
 const vuetify = createVuetify({
     defaults: {
         global: {
-            transition: false
+            transition: false,
+            reverseTransition: false
         }
     },
     components,
