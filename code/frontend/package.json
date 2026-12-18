@@ -16,8 +16,8 @@
         "e2e:install-browsers": "playwright install chromium firefox",
         "lint": "eslint src",
         "build": "vite build",
-        "build:electron:linux": "electron-vite build && electron-builder --linux",
-        "build:electron:win": "electron-vite build && electron-builder --win",
+        "build:electron:linux": "electron-vite build && electron-builder --config electron-builder.config.js --linux",
+        "build:electron:win": "electron-vite build && electron-builder --config electron-builder.config.js --win",
         "analyze": "vite-bundle-visualizer"
     },
     "dependencies": {
