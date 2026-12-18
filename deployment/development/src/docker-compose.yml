@@ -4,6 +4,9 @@ services:
     build:
       context: ..
       dockerfile: ./src/Dockerfile.server
+    environment:
+      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0}
+      - XDG_RUNTIME_DIR=/tmp/xdg-runtime
     ports:
       - "0.0.0.0:8000:8000/tcp"
       - "0.0.0.0:8080:8080/tcp"
@@ -11,3 +14,6 @@ services:
       - "0.0.0.0:4173:4173/tcp"
     volumes:
       - ${WORKSPACE_DIR}:/root/workspace:z
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/${WAYLAND_DISPLAY:-wayland-0}:/tmp/xdg-runtime/${WAYLAND_DISPLAY:-wayland-0}
+    security_opt:
+      - label=disable

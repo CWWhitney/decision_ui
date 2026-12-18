@@ -55,6 +55,11 @@ RUN MAKE="make -j8" R -e 'options(warn=2); \
 RUN --mount=type=cache,target=/var/cache/dnf,z \
     dnf install -y sudo git git-lfs vim tmux wget make pv
 
+# install runtime dependencies of the electron app (wayland, fonts)
+RUN --mount=type=cache,target=/var/cache/dnf,z \
+    dnf install -y gtk3 nss alsa-lib cups-libs at-spi2-atk libdrm libxkbcommon \
+                   mesa-libgbm google-noto-sans-fonts
+
 # install python
 RUN --mount=type=cache,target=/var/cache/dnf,z \
     dnf install -y python3 python3-pip python3-virtualenv

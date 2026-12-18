@@ -137,6 +137,14 @@ const createWindow = async (backendPort: number) => {
         mainWindow.show();
     });
 
+    // On Wayland, a hidden window is not painted, such that "ready-to-show" is never emitted.
+    // Show the window once the page is loaded instead.
+    mainWindow.webContents.once("did-finish-load", () => {
+        if (!mainWindow.isVisible()) {
+            mainWindow.show();
+        }
+    });
+
     mainWindow.webContents.setWindowOpenHandler(details => {
         if (isSafeExternalUrl(details.url)) {
             shell.openExternal(details.url).catch(err => {
