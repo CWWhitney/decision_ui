@@ -89,7 +89,7 @@ The following environment variables will be considered when running the server:
 - `DSUI_BEARER_HEADER` \
   the HTTP header that is used to transmit the access token (default `Authorization`)
 - `DSUI_CONTENT_SECURITY_POLICY` \
-  how the [Content Security Policy](#content-security-policy) is applied: `enforce`, `report-only` or `off` (default `enforce`, invalid values fall back to `enforce`)
+  how the Content Security Policy (CSP) is applied: `enforce`, `report-only` or `off` (default `enforce`)
 
 ## Content Security Policy
 
