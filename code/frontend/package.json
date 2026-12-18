@@ -12,6 +12,8 @@
         "start": "vite preview --host",
         "unit": "jest --config test/unit/jest.conf.js --coverage",
         "test": "npm run unit",
+        "e2e": "playwright test --config test/e2e/playwright.config.ts",
+        "e2e:install-browsers": "playwright install chromium firefox",
         "lint": "eslint src",
         "build": "vite build",
         "build:electron:linux": "electron-vite build && electron-builder --linux",
@@ -57,6 +59,7 @@
     },
     "devDependencies": {
         "@electron-toolkit/tsconfig": "^2.0.0",
+        "@playwright/test": "^1.66.1",
         "@tsconfig/node24": "^24.0.6",
         "@types/file-saver": "^2.0.7",
         "@types/gaussian": "^1.2.2",
