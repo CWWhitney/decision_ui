@@ -1,4 +1,4 @@
-import { Schema } from "ajv";
+import { type Schema } from "../../util/validate";
 
 export const COST_STYLE_TYPE = "cost";
 export const BENEFIT_STYLE_TYPE = "benefit";

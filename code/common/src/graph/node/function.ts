@@ -1,4 +1,4 @@
-import { Schema } from "ajv";
+import { type Schema } from "../../util/validate";
 import { DISTRIBUTION_TYPES, DistributionType } from "../../compute";
 
 export const ESTIMATE_FUNCTION_TYPE = "estimate";

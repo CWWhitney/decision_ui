@@ -1,4 +1,4 @@
-import { Schema } from "ajv";
+import { type Schema } from "../util/validate";
 import { Graph, GraphSchema } from "../graph";
 import {
     BackendEvpiComputationSchema,

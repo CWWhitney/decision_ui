@@ -1,6 +1,5 @@
 import { computed, ref, watch } from "vue";
 import { defineStore } from "pinia";
-import { type Schema } from "ajv";
 
 import * as common from "@decision-support-ui/common";
 
@@ -44,7 +43,7 @@ interface SaveModelDialogPersistedState {
     modelId: number | null;
 }
 
-const SaveModelDialogPersistedSchema: Schema = {
+const SaveModelDialogPersistedSchema: common.Schema = {
     type: "object",
     properties: {
         modlId: { type: ["number", "null"] }

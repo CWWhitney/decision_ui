@@ -1,6 +1,5 @@
 import * as common from "@decision-support-ui/common";
 
-import { type Schema } from "ajv";
 import type { AxiosError, AxiosResponse } from "axios";
 
 const _getBackendBaseURL = async (): Promise<string> => {
@@ -22,7 +21,7 @@ export const getBackendBaseURL = async () => {
     return _cachedBackendBaseUrl;
 };
 
-export const validateAxiosResponse = (schema: Schema) => {
+export const validateAxiosResponse = (schema: common.Schema) => {
     const validateSuccessSchema = common.validateSchema(schema);
     const validateErrorSchema = common.validateSchema(common.ErrorResponseSchema);
 

@@ -38,7 +38,6 @@
         "@vue-flow/node-resizer": "^1.5.1",
         "@vue-flow/node-toolbar": "^1.1.1",
         "@vueuse/core": "^15.1.0",
-        "ajv": "^8.20.0",
         "axios": "^1.22.0",
         "chart.js": "^4.6.3",
         "codemirror": "^6.0.2",
