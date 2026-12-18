@@ -11,6 +11,8 @@ import { defineConfig } from "electron-vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 
+import { stripInlineEventHandlers } from "./src/vite/strip-inline-event-handlers.ts";
+
 const commitHash = childProcess.execSync("git rev-parse --short HEAD").toString().trim();
 
 export default defineConfig({
@@ -62,7 +64,10 @@ export default defineConfig({
                     reloadPageOnChange: true
                 }
             }),
-            vue(),
+            vue({
+                // vue3-excel-editor uses inline event handlers, which are blocked by the Content Security Policy
+                template: { compilerOptions: { nodeTransforms: [stripInlineEventHandlers("vue3-excel-editor")] } }
+            }),
             svgLoader(),
             vueJsx(),
             nodePolyfills(),
