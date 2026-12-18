@@ -1,4 +1,7 @@
-import { expect, type Page } from "@playwright/test";
+import { writeFileSync } from "fs";
+
+import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
+import * as common from "@decision-support-ui/common";
 
 /**
  * Names of the example models, as listed in the "Open Model" dialog.
@@ -149,3 +152,111 @@ export const canvasIsDrawn = (page: Page, selector: string) =>
             }
             return false;
         });
+
+// R calculations are limited to 30 seconds by the server (DSUI_R_MAX_RUNTIME), plus time to start R
+export const R_TIMEOUT = 45_000;
+
+/**
+ * Waits until an R calculation shows its result, but fails immediately if R reports an error instead.
+ */
+export const expectRResult = async (page: Page, result: Locator) => {
+    const errorDialog = page.locator(".executionErrorDialog");
+    await expect(result.or(errorDialog).first()).toBeVisible({ timeout: R_TIMEOUT });
+    await expect(errorDialog, "R execution error dialog").toBeHidden();
+};
+
+/**
+ * Writes a model file to the output directory of the test and returns its path.
+ */
+export const writeModelFile = (testInfo: TestInfo, name: string, model: common.ModelFileState | object) => {
+    const filepath = testInfo.outputPath(name);
+    writeFileSync(filepath, JSON.stringify(model, null, 4));
+    return filepath;
+};
+
+/**
+ * Returns a copy of the "Minimal" example model (one estimate node and one result node).
+ */
+export const getMinimalModel = () => common.getMinimalExampleModelFile();
+
+/**
+ * Opens a model file via "File > Open... > From File On Computer".
+ */
+export const uploadModelFile = async (page: Page, filepath: string) => {
+    const dialog = await openOpenModelDialog(page);
+    await dialog.getByRole("tab", { name: "From File On Computer" }).click();
+    const fileChooserPromise = page.waitForEvent("filechooser");
+    await dialog.getByRole("button", { name: "Upload a File" }).click();
+    await (await fileChooserPromise).setFiles(filepath);
+    await expect(dialog).toBeHidden();
+};
+
+/**
+ * The nodes of the model editor.
+ */
+export const editorNodes = (page: Page) => page.locator(".vue-flow__node");
+
+/**
+ * Adds a node by clicking its button in the editor toolbar ("Cost", "Benefit", "Risk", "Generic", "Result", ...).
+ * The node is placed in the center of the editor.
+ */
+export const addToolbarNode = async (page: Page, name: string) => {
+    const count = await editorNodes(page).count();
+    await page.locator(".nodes").getByText(name, { exact: true }).click();
+    await expect(editorNodes(page)).toHaveCount(count + 1);
+};
+
+/**
+ * Moves a node of the editor by dragging it with the mouse.
+ */
+export const dragNode = async (page: Page, node: Locator, dx: number, dy: number) => {
+    const box = (await node.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 10 });
+    await page.mouse.up();
+};
+
+/**
+ * Opens the node edit dialog by double clicking a node.
+ */
+export const openNodeEditDialog = async (page: Page, node: Locator) => {
+    await node.dblclick();
+    const dialog = page.locator(".nodeEditDialog");
+    await expect(dialog).toBeVisible();
+    return dialog;
+};
+
+/**
+ * Histogram data as published by the `data-histogram` attribute of the histogram chart.
+ * `bins` are the left bin edges, `counts` are the counts per variable and bin.
+ */
+export interface HistogramData {
+    bins: number[];
+    counts: number[][];
+    labels: string[];
+}
+
+export const readHistogram = async (canvas: Locator): Promise<HistogramData> =>
+    JSON.parse((await canvas.getAttribute("data-histogram")) ?? "null") as HistogramData;
+
+/**
+ * Approximates sample size, mean and standard deviation per variable from the bin centers of a histogram.
+ */
+export const histogramStatistics = (histogram: HistogramData) => {
+    const binWidth = histogram.bins.length > 1 ? histogram.bins[1] - histogram.bins[0] : 0;
+    return histogram.labels.map((label, variable) => {
+        let n = 0;
+        let sum = 0;
+        let sumOfSquares = 0;
+        histogram.counts[variable].forEach((count, bin) => {
+            const x = histogram.bins[bin] + binWidth / 2;
+            n += count;
+            sum += count * x;
+            sumOfSquares += count * x * x;
+        });
+        const mean = sum / n;
+        const sd = Math.sqrt(Math.max(0, sumOfSquares / n - mean * mean));
+        return { label, n, mean, sd, binWidth };
+    });
+};

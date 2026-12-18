@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+import { expect, test } from "./fixtures";
 
 import {
     canvasIsDrawn,
@@ -6,15 +8,15 @@ import {
     clickTab,
     clickWelcomeButton,
     EXAMPLE_MODELS,
+    expectRResult,
+    histogramStatistics,
     modelName,
     navigateTo,
     openExampleModel,
     openWelcomePage,
+    readHistogram,
     register
 } from "./helpers";
-
-// R calculations are limited to 30 seconds by the server (DSUI_R_MAX_RUNTIME), plus time to start R
-const R_TIMEOUT = 45_000;
 
 /**
  * Opens an example model like a new user: welcome page, "Examples", then the example in the dialog.
@@ -67,11 +69,42 @@ test.describe("Example Models", () => {
 
                 await clickMenu(page, "Run", "Calculate Result Histogram");
                 await expect(page).toHaveURL(/#\/r\/histogram\/diagram/);
-                await expect(page.locator(".rCard .v-window-item--active canvas").first()).toBeVisible({
-                    timeout: R_TIMEOUT
-                });
+                await expectRResult(page, page.locator(".rCard .v-window-item--active canvas").first());
                 await expect.poll(() => canvasIsDrawn(page, ".rCard .v-window-item--active canvas")).toBe(true);
                 await expect(page.locator(".v-alert--type-error")).toHaveCount(0);
+            });
+
+            test("result histograms of the browser and R agree", async ({ page }) => {
+                await openWelcomePage(page);
+                await clickWelcomeButton(page, "Login");
+                await register(page);
+                await openExampleModel(page, example);
+
+                await navigateTo(page, "Analyze");
+                const browserCanvas = page.locator(".cardContainer canvas[data-histogram]").first();
+                await expect(browserCanvas).toBeVisible();
+                const browser = histogramStatistics(await readHistogram(browserCanvas));
+
+                await clickMenu(page, "Run", "Calculate Result Histogram");
+                const rCanvas = page.locator(".rCard .v-window-item--active canvas[data-histogram]").first();
+                await expectRResult(page, rCanvas);
+                const r = histogramStatistics(await readHistogram(rCanvas));
+
+                // R labels the results with their variable names, the browser with their titles
+                expect(r.map(s => s.label)).toEqual(browser.map(s => s.label.replaceAll(" ", "_")));
+                for (const [index, b] of browser.entries()) {
+                    const rStats = r[index];
+                    expect(rStats.n, `${b.label}: number of samples`).toBe(b.n);
+                    // both are random samples approximated by bin centers, so allow sampling noise and half a bin
+                    const tolerance = 0.1 * b.sd + 0.5 * Math.max(b.binWidth, rStats.binWidth);
+                    expect(Math.abs(rStats.mean - b.mean), `${b.label}: difference of the means`).toBeLessThanOrEqual(
+                        tolerance
+                    );
+                    expect(
+                        Math.abs(rStats.sd - b.sd),
+                        `${b.label}: difference of the standard deviations`
+                    ).toBeLessThanOrEqual(tolerance);
+                }
             });
 
             test("EVPI is calculated with R", async ({ page }) => {
@@ -83,9 +116,7 @@ test.describe("Example Models", () => {
                 await clickMenu(page, "Run", "Calculate EVPI");
                 await expect(page).toHaveURL(/#\/r\/evpi\/diagram/);
                 await clickTab(page, "Data");
-                await expect(page.locator(".rCard .v-window-item--active table tbody tr").first()).toBeVisible({
-                    timeout: R_TIMEOUT
-                });
+                await expectRResult(page, page.locator(".rCard .v-window-item--active table tbody tr").first());
                 await expect(page.locator(".v-alert--type-error")).toHaveCount(0);
             });
         });
