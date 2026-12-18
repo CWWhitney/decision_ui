@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.5.0 - 2026-12-18
+
+Updates
+
+- Update Docker images to Fedora 45
+- Update bundled R to 4.6.2
+- Update various node dependencies
+
+Improvements
+
+- Added an optional Content-Security-Policy (CSP) which is enforced by default
+- Roboto fonts and Material Design icons are included in the bundle for better offline support
+- Add automated end-to-end tests to verify everything works correctly
+- Reduce Windows installer size a bit
+
+Fixes
+
+- Fix incorrect estimates csv export if label or comment contains quotes
+- Only open safe links (http/https) in the external browser of the desktop app
+- Desktop app can no longer navigate to external websites inside the main window
+- Fix exit code parsing when Rscript could not be started
+- Fix file cleanup in case of R execution timeout on Windows
+- Fix "unsaved" hint is gone after browser refresh
+- Fix "save and continue" continues before an unsaved model was saved
+
+Other changes
+
+- Replace `ajv` json validation with `json-schema-library` to allow more strict CSP
+
 ## v0.4.0 - 2026-05-18
 
 New Features
