@@ -1,11 +1,20 @@
 import * as path from "path";
 import * as net from "net";
-import { pathToFileURL } from "url";
 
 import { app, shell, BrowserWindow, ipcMain } from "electron";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 
 import { startServer } from "@decision-support-ui/server";
+
+// the backend is only reachable from this computer, not from the network
+const BACKEND_HOST = "127.0.0.1";
+
+/**
+ * Returns the url of the vite dev server for the renderer (development with hot module replacement), otherwise null.
+ */
+const getDevRendererUrl = (): URL | null => {
+    return is.dev && process.env["ELECTRON_RENDERER_URL"] ? new URL(process.env["ELECTRON_RENDERER_URL"]) : null;
+};
 
 /**
  * Returns a random free port to be used for the node server.
@@ -16,9 +25,6 @@ import { startServer } from "@decision-support-ui/server";
  *
  * @returns port number
  */
-// the backend is only reachable from this computer, not from the network
-const BACKEND_HOST = "127.0.0.1";
-
 const findPort = async (): Promise<number> => {
     return new Promise<number>(resolve => {
         const srv = net.createServer();
@@ -91,8 +97,7 @@ const isSafeExternalUrl = (url: string): boolean => {
 };
 
 /**
- * Checks whether a URL points to the app itself, meaning the same page the window was loaded with
- * (ignoring query and hash, since the app uses hash-based routing).
+ * Checks whether a URL points to the app itself, meaning it has the same origin as the page the window was loaded with.
  *
  * @param url the URL to check
  * @param rendererUrl the URL the window was loaded with
@@ -100,11 +105,7 @@ const isSafeExternalUrl = (url: string): boolean => {
  */
 const isAppUrl = (url: string, rendererUrl: URL): boolean => {
     try {
-        const target = new URL(url);
-        if (rendererUrl.protocol === "file:") {
-            return target.protocol === "file:" && target.pathname === rendererUrl.pathname;
-        }
-        return target.origin === rendererUrl.origin;
+        return new URL(url).origin === rendererUrl.origin;
     } catch {
         return false;
     }
@@ -147,12 +148,9 @@ const createWindow = async (backendPort: number) => {
         return { action: "deny" };
     });
 
-    // HMR for renderer base on electron-vite cli.
-    // Load the remote URL for development or the local html file for production.
-    const rendererUrl =
-        is.dev && process.env["ELECTRON_RENDERER_URL"]
-            ? new URL(process.env["ELECTRON_RENDERER_URL"])
-            : pathToFileURL(path.join(__dirname, "../renderer/index.html"));
+    // Load the vite dev server in development (hot module replacement), otherwise the webapp served by the backend,
+    // such that the webapp and the REST api share the same origin (no cross-origin requests, content security policy)
+    const rendererUrl = getDevRendererUrl() ?? new URL(`http://${BACKEND_HOST}:${backendPort}/`);
 
     // Prevent the window from navigating away from the app
     // See: https://www.electronjs.org/docs/latest/tutorial/security#13-disable-or-limit-navigation
@@ -182,11 +180,15 @@ const run = async () => {
 
     // start node server backend
     const backendPort = await findPort();
+    const devRendererUrl = getDevRendererUrl();
     const cleanupServer = await startServer({
         port: backendPort,
         host: BACKEND_HOST,
         databasePath: getDatabasePath(),
-        rScriptPath: getRscriptExecutablePath()
+        rScriptPath: getRscriptExecutablePath(),
+        staticPath: path.join(__dirname, "../renderer"),
+        // the vite dev server has a different origin than the backend
+        corsOrigins: devRendererUrl ? [devRendererUrl.origin] : []
     });
 
     app.whenReady().then(() => {
