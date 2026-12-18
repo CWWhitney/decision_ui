@@ -75,10 +75,7 @@ export const useUnsavedModelDialogStore = defineStore(UNSAVED_MODEL_DIALOG_STORE
 
     const closeAndSave = () => {
         isOpen.value = false;
-        saveModelDialog.saveCurrent();
-        if (continueCallback.value) {
-            continueCallback.value();
-        }
+        saveModelDialog.saveCurrent(true, continueCallback.value ?? undefined);
     };
 
     const closeWithoutSaving = () => {

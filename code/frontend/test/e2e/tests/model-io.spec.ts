@@ -155,4 +155,79 @@ test.describe("Saving and Loading", () => {
         await expect(openDialog).toBeHidden();
         await expect(editorNodes(page)).toHaveText(nodes);
     });
+
+    test("save and continue with a never saved model saves it to the account first", async ({ page }) => {
+        await startModelEditor(page);
+        await register(page);
+        await openExampleModel(page, "Minimal");
+        await addToolbarNode(page, "Cost");
+        const nodes = await editorNodes(page).allInnerTexts();
+
+        // the save dialog opens instead of the open dialog
+        await clickMenu(page, "File", "Open...");
+        await page.getByRole("button", { name: "Save and Continue" }).click();
+        const saveDialog = page.locator(".saveModelDialog");
+        const openDialog = page.locator(".openModelDialog");
+        await expect(saveDialog).toBeVisible();
+        await expect(openDialog).toBeHidden();
+
+        // the open dialog follows once the model is saved
+        await saveDialog.getByLabel("Model Name").fill("Never Saved Model");
+        await saveDialog.getByRole("button", { name: "Save as New" }).click();
+        await expect(page.getByText("Model saved successfully!").last()).toBeVisible();
+        await expect(saveDialog).toBeHidden();
+        await expect(openDialog).toBeVisible();
+        await expect(page.locator(".centerLabel .unsavedHint")).toHaveText("");
+
+        await openDialog.getByRole("tab", { name: "From Account In Cloud" }).click();
+        await openDialog.locator(".v-list-item").filter({ hasText: "Never Saved Model" }).click();
+        await expect(openDialog).toBeHidden();
+        await expect(editorNodes(page)).toHaveText(nodes);
+    });
+
+    test("save and continue with a never saved model downloads it first", async ({ page }) => {
+        await startModelEditor(page);
+        await openExampleModel(page, "Minimal");
+        await addToolbarNode(page, "Cost");
+        const nodeCount = await editorNodes(page).count();
+
+        await clickMenu(page, "File", "Open...");
+        await page.getByRole("button", { name: "Save and Continue" }).click();
+        const saveDialog = page.locator(".saveModelDialog");
+        const openDialog = page.locator(".openModelDialog");
+        await expect(saveDialog).toBeVisible();
+        await expect(openDialog).toBeHidden();
+
+        const downloadPromise = page.waitForEvent("download");
+        await saveDialog.getByRole("button", { name: "Download File" }).click();
+        const download = await downloadPromise;
+        await expect(saveDialog).toBeHidden();
+        await expect(openDialog).toBeVisible();
+
+        const model = JSON.parse(readFileSync(await download.path(), "utf-8"));
+        expect(model.graph.nodes).toHaveLength(nodeCount);
+    });
+
+    test("cancelling the save dialog after save and continue does not continue", async ({ page }) => {
+        await startModelEditor(page);
+        await openExampleModel(page, "Minimal");
+        await addToolbarNode(page, "Cost");
+
+        await clickMenu(page, "File", "Open...");
+        await page.getByRole("button", { name: "Save and Continue" }).click();
+        const saveDialog = page.locator(".saveModelDialog");
+        await expect(saveDialog).toBeVisible();
+        await saveDialog.getByRole("button", { name: "cancel" }).click();
+
+        await expect(saveDialog).toBeHidden();
+        await expect(page.locator(".openModelDialog")).toBeHidden();
+        await expect(modelName(page)).toHaveText("Minimal");
+        await expect(page.locator(".centerLabel .unsavedHint")).toHaveText("(unsaved)");
+
+        // a later "Save As..." does not continue either
+        await clickMenu(page, "File", "Save As...");
+        await saveDialog.getByRole("button", { name: "Download File" }).click();
+        await expect(saveDialog).toBeVisible();
+        await expect(page.locator(".openModelDialog")).toBeHidden();
+    });
 });
