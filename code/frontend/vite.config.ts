@@ -9,12 +9,15 @@ import svgLoader from "vite-svg-loader";
 import { defineConfig, normalizePath } from "vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
+import { getCspHeaders } from "@decision-support-ui/common";
 
 import { stripInlineEventHandlers } from "./src/vite/strip-inline-event-handlers.ts";
+import { assetsInlineLimit, svgoConfig } from "./src/vite/csp.ts";
 
 // import vueDevTools from "vite-plugin-vue-devtools";
 
 const commitHash = childProcess.execSync("git rev-parse --short HEAD").toString().trim();
+const cspHeaders = getCspHeaders("enforce");
 
 export default defineConfig({
     root: "src/webapp/",
@@ -23,9 +26,11 @@ export default defineConfig({
     build: {
         outDir: "../../dist/webapp",
         emptyOutDir: true,
-        chunkSizeWarningLimit: 8192
+        chunkSizeWarningLimit: 8192,
+        assetsInlineLimit
     },
     server: {
+        headers: cspHeaders,
         proxy: {
             "/api": {
                 target: "http://localhost:8080",
@@ -33,6 +38,9 @@ export default defineConfig({
                 changeOrigin: true
             }
         }
+    },
+    preview: {
+        headers: cspHeaders
     },
     plugins: [
         viteStaticCopy({
@@ -50,7 +58,7 @@ export default defineConfig({
             // vue3-excel-editor uses inline event handlers, which are blocked by the Content Security Policy
             template: { compilerOptions: { nodeTransforms: [stripInlineEventHandlers("vue3-excel-editor")] } }
         }),
-        svgLoader(),
+        svgLoader({ svgoConfig }),
         vueJsx(),
         nodePolyfills(),
         vuetify()

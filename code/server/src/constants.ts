@@ -21,3 +21,5 @@ export const DSUI_ACCESS_TOKEN_EXPIRY = process.env.DSUI_ACCESS_TOKEN_EXPIRY || 
 export const DSUI_REFRESH_TOKEN_SECRET = process.env.DSUI_REFRESH_TOKEN_SECRET || "default";
 
 export const DSUI_REFRESH_TOKEN_EXPIRY = process.env.DSUI_REFRESH_TOKEN_EXPIRY || "24h";
+
+export const DSUI_CONTENT_SECURITY_POLICY = process.env.DSUI_CONTENT_SECURITY_POLICY || "enforce";
