@@ -101,16 +101,20 @@ test.describe("Saving and Loading", () => {
         await expect(modelName(page)).toHaveText("Operations");
     });
 
-    test("a page reload keeps the model", async ({ page }) => {
+    test("a page reload keeps the model and its unsaved changes", async ({ page }) => {
         await startModelEditor(page);
         await openExampleModel(page, "Operations");
         await addToolbarNode(page, "Cost");
         const nodes = await editorNodes(page).allInnerTexts();
+        await expect(page.locator(".centerLabel .unsavedHint")).toHaveText("(unsaved)");
 
         await page.reload();
 
         await expect(modelName(page)).toHaveText("Operations");
         await expect(editorNodes(page)).toHaveText(nodes);
+        await expect(page.locator(".centerLabel .unsavedHint")).toHaveText("(unsaved)");
+        await clickMenu(page, "File", "Open...");
+        await expect(page.locator(".unsavedModelDialog")).toBeVisible();
     });
 
     test("save and continue in the unsaved changes dialog", async ({ page }) => {
@@ -125,6 +129,11 @@ test.describe("Saving and Loading", () => {
         await saveDialog.getByLabel("Model Name").fill("Changed Model");
         await saveDialog.getByRole("button", { name: "Save as New" }).click();
         await expect(saveDialog).toBeHidden();
+        await expect(page.locator(".centerLabel .unsavedHint")).toHaveText("");
+
+        // a saved model stays saved after a reload
+        await page.reload();
+        await expect(modelName(page)).toHaveText("Changed Model");
         await expect(page.locator(".centerLabel .unsavedHint")).toHaveText("");
 
         // change the model
