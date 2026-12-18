@@ -13,6 +13,7 @@ import { getCspHeaders } from "@decision-support-ui/common";
 
 import { stripInlineEventHandlers } from "./src/vite/strip-inline-event-handlers.ts";
 import { assetsInlineLimit, svgoConfig } from "./src/vite/csp.ts";
+import { dedupe } from "./src/vite/dedupe.ts";
 
 // import vueDevTools from "vite-plugin-vue-devtools";
 
@@ -28,6 +29,9 @@ export default defineConfig({
         emptyOutDir: true,
         chunkSizeWarningLimit: 8192,
         assetsInlineLimit
+    },
+    resolve: {
+        dedupe
     },
     server: {
         headers: cspHeaders,

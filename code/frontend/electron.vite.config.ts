@@ -13,6 +13,7 @@ import { nodePolyfills } from "vite-plugin-node-polyfills";
 
 import { stripInlineEventHandlers } from "./src/vite/strip-inline-event-handlers.ts";
 import { assetsInlineLimit, svgoConfig } from "./src/vite/csp.ts";
+import { dedupe } from "./src/vite/dedupe.ts";
 
 const commitHash = childProcess.execSync("git rev-parse --short HEAD").toString().trim();
 
@@ -49,7 +50,8 @@ export default defineConfig({
         resolve: {
             alias: {
                 "@renderer": resolve("src/")
-            }
+            },
+            dedupe
         },
         define: {
             "import.meta.env.VITE_APP_VERSION": JSON.stringify(commitHash)
